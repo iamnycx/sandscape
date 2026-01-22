@@ -1,0 +1,158 @@
+[
+    {
+        "id": 0,
+        "image_id": "sand.jpg",
+        "data": {
+            "grain_prediction": {
+                "size_mm": 0.3386873882302741,
+                "distribution_mm": {
+                    "D10": 0.23381919273267993,
+                    "D16": 0.2552271388266324,
+                    "D25": 0.2791820339004011,
+                    "D50": 0.3386873882302741,
+                    "D50mean": 0.3430763740901134,
+                    "D65": 0.38065818086054654,
+                    "D75": 0.4175274274473507,
+                    "D84": 0.46671392675824647,
+                    "D90": 0.5188400863358196
+                }
+            },
+            "coin_prediction": {
+                "mm_per_pixel": 0.02874407582938389,
+                "coin_label": "\u20b95",
+                "coin_center_x": 466,
+                "coin_center_y": 488,
+                "coin_radius_px": 422
+            }
+        }
+    },
+    {
+        "id": 1,
+        "image_id": "Sample3.jpg",
+        "data": null
+    },
+    {
+        "id": 2,
+        "image_id": "sand.jpg",
+        "data": {
+            "grain_prediction": {
+                "size_mm": 0.3386873882302741,
+                "distribution_mm": {
+                    "D10": 0.23381919273267993,
+                    "D16": 0.2552271388266324,
+                    "D25": 0.2791820339004011,
+                    "D50": 0.3386873882302741,
+                    "D50mean": 0.3430763740901134,
+                    "D65": 0.38065818086054654,
+                    "D75": 0.4175274274473507,
+                    "D84": 0.46671392675824647,
+                    "D90": 0.5188400863358196
+                }
+            },
+            "coin_prediction": {
+                "mm_per_pixel": 0.02874407582938389,
+                "coin_label": "\u20b95",
+                "coin_center_x": 466,
+                "coin_center_y": 488,
+                "coin_radius_px": 422
+            }
+        }
+    },
+    {
+        "id": 3,
+        "image_id": "dji_fly_20251211_195610_0021_1765463329926_photo.jpg",
+        "data": null
+    },
+    {
+        "id": 4,
+        "image_id": "dji_fly_20251211_195610_0021_1765463329926_photo.jpg",
+        "data": null
+    },
+    {
+        "id": 5,
+        "image_id": "dji_fly_20251211_195610_0021_1765463329926_photo.jpg",
+        "data": null
+    },
+    {
+        "id": 6,
+        "image_id": "Untitled.jpeg",
+        "data": null
+    },
+    {
+        "id": 7,
+        "image_id": "Untitled.jpeg",
+        "data": null
+    },
+    {
+        "id": 8,
+        "image_id": "Untitled.jpeg",
+        "data": null
+    },
+    {
+        "id": 9,
+        "image_id": "Untitled.jpeg",
+        "data": null
+    },
+    {
+        "id": 10,
+        "image_id": "Untitled.jpeg",
+        "data": null
+    },
+    {
+        "id": 11,
+        "image_id": "Sample3.jpg",
+        "data": null
+    },
+    {
+        "id": 12,
+        "image_id": "Sample3.jpg",
+        "data": null
+    },
+    {
+        "id": 13,
+        "image_id": "image_20251212_135457.jpg",
+        "data": null
+    },
+    {
+        "id": 14,
+        "image_id": "image_20251212_140148.jpg",
+        "data": null
+    },
+    {
+        "id": 15,
+        "image_id": "image_20251212_145024.jpg",
+        "data": null
+    },
+    {
+        "id": 16,
+        "image_id": "Untitled.jpeg",
+        "data": null
+    },
+    {
+        "id": 17,
+        "image_id": "sand.jpg",
+        "data": {
+            "grain_prediction": {
+                "size_mm": 0.3386873882302741,
+                "distribution_mm": {
+                    "D10": 0.23381919273267993,
+                    "D16": 0.2552271388266324,
+                    "D25": 0.2791820339004011,
+                    "D50": 0.3386873882302741,
+                    "D50mean": 0.3430763740901134,
+                    "D65": 0.38065818086054654,
+                    "D75": 0.4175274274473507,
+                    "D84": 0.46671392675824647,
+                    "D90": 0.5188400863358196
+                }
+            },
+            "coin_prediction": {
+                "mm_per_pixel": 0.02874407582938389,
+                "coin_label": "\u20b95",
+                "coin_center_x": 466,
+                "coin_center_y": 488,
+                "coin_radius_px": 422
+            }
+        }
+    }
+]
