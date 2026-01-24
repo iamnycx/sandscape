@@ -1,11 +1,11 @@
-import localFont from "next/font/local";
+import localFont from 'next/font/local';
 
-export const Satoshi = localFont({
-  src: [
-    {
-      path: "../../public/fonts/BespokeSerif-Variable.woff2",
-      style: "normal",
-    },
-  ],
-  variable: "--font-satoshi",
+export const AzeretMono = localFont({
+	src: [
+		{
+			path: '../../public/fonts/AzeretMono-Variable.woff2',
+			style: 'normal',
+		},
+	],
+	variable: '--font-azeretmono',
 });

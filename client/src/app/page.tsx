@@ -1,45 +1,292 @@
-"use client";
-import Container from "@/components/common/container";
-import { BackgroundRippleEffect } from "@/components/ui/background-ripple-effect";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import React, { useEffect } from "react";
+'use client';
+import Container from '@/components/common/container';
+import { Button } from '@/components/ui/button';
+import { ImageDataType } from '@/types/main';
+import axios from 'axios';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
+import { PredictionData } from './prediction-data';
 
 export default function Home() {
-  const router = useRouter();
+	const [imagesData, setImagesData] = useState<ImageDataType[]>([]);
+	const [loading, setLoading] = useState<boolean>(true);
+	const [backendError, setBackendError] = useState<boolean>(false);
+	const [noData, setNoData] = useState<boolean>(false);
+	const [myImages, setMyImages] = useState<Record<string, string>>({});
+	const objectUrlsRef = useRef<string[]>([]);
+	const IMAGE_BASE_URL = 'http://127.0.0.1:8080/uploads/';
 
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Enter") {
-        router.push("/feed");
-      }
-    };
+	const fetchImageEndpoint = async (id: number) => {
+		const url = `http://127.0.0.1:8080/getimage/${id}`;
+		try {
+			const blobResponse = await axios.get(url, { responseType: 'blob' });
+			const blob = blobResponse.data;
+			if (
+				blob &&
+				blob.size > 100 &&
+				blob.type &&
+				blob.type.startsWith('image/')
+			) {
+				const objectUrl = URL.createObjectURL(blob);
+				objectUrlsRef.current.push(objectUrl);
+				return { src: objectUrl, image_id: undefined };
+			}
+		} catch (err) {}
 
-    window.addEventListener("keydown", handleKeyDown);
+		try {
+			const jsonResp = await axios.get(url);
+			const data = jsonResp.data;
+			if (
+				data &&
+				typeof data.image_id === 'string' &&
+				data.image_id.length
+			) {
+				const builtUrl = `${IMAGE_BASE_URL}${encodeURIComponent(
+					data.image_id
+				)}`;
+				return { src: builtUrl, image_id: data.image_id };
+			}
+		} catch (err) {}
 
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [router]);
+		return null;
+	};
 
-  return (
-    <div className="relative overflow-hidden">
-      <BackgroundRippleEffect />
-      <Container className="flex justify-center  h-screen items-center p-4">
-        <div className="flex flex-col items-center gap-8">
-          <h1 className="text-xl">SandSnap</h1>
-          <h1 className="text-4xl text-balance text-center md:text-left font-semibold tracking-tight">
-            Sand Grain Size Mapping
-          </h1>
-          <p className="text-xl text-balance text-center md:text-left">
-            This web app is to show the data of sand grain
-          </p>
-          <Link href="/feed/data">
-            <Button size={"lg"}>Get Started</Button>
-          </Link>
-        </div>
-      </Container>
-    </div>
-  );
+	useEffect(() => {
+		let mounted = true;
+		const fetchData = async () => {
+			try {
+				const response = await fetch('http://localhost:8080/image');
+				const data: ImageDataType[] = await response.json();
+				if (!mounted) return;
+				setImagesData((prevData) => {
+					const hasChanged =
+						JSON.stringify(prevData) !== JSON.stringify(data);
+					return hasChanged ? data : prevData;
+				});
+				setBackendError(false);
+				setNoData(data.length === 0);
+			} catch (error) {
+				console.error('Error fetching images:', error);
+				if (mounted) {
+					setBackendError(true);
+					setNoData(false);
+				}
+			} finally {
+				if (mounted) setLoading(false);
+			}
+		};
+
+		fetchData();
+		const intervalId = setInterval(fetchData, 1000);
+		return () => {
+			mounted = false;
+			clearInterval(intervalId);
+		};
+	}, []);
+
+	useEffect(() => {
+		let cancelled = false;
+
+		const fetchAllImages = async () => {
+			const nextImagesMap: Record<string, string> = { ...myImages };
+
+			await Promise.all(
+				imagesData.map(async (item) => {
+					if (item.image_id && nextImagesMap[item.image_id]) return;
+
+					const result = await fetchImageEndpoint(item.id);
+					if (cancelled) return;
+					if (result && result.src) {
+						const key =
+							item.image_id ?? result.image_id ?? String(item.id);
+						nextImagesMap[key] = result.src;
+					}
+				})
+			);
+
+			if (!cancelled) {
+				setMyImages(nextImagesMap);
+			}
+		};
+
+		if (imagesData.length > 0) fetchAllImages();
+
+		return () => {
+			cancelled = true;
+		};
+	}, [imagesData]);
+
+	useEffect(() => {
+		return () => {
+			for (const url of objectUrlsRef.current) {
+				try {
+					URL.revokeObjectURL(url);
+				} catch {}
+			}
+			objectUrlsRef.current = [];
+		};
+	}, []);
+
+	return (
+		<div className='flex flex-1 scroll-auto py-18'>
+			<div className='flex h-full w-full flex-1 flex-col gap-2 p-2 md:p-10'>
+				<div className='grid grid-cols-1 md:grid-cols-3 gap-4 mb-2'>
+					<div className='h-20 w-full bg-accent/30 ring ring-accent flex p-4 items-center relative gap-2 '>
+						<h1>
+							Total Images:{' '}
+							{backendError ? 'N/A' : imagesData.length}
+							<br />
+							<span className='text-xs font-light tracking-tight'>
+								Total number of images processed.
+							</span>
+						</h1>
+					</div>
+					<div className='h-20 w-full bg-accent/30 ring ring-accent flex p-4 items-center relative gap-2 '>
+						<h1>
+							Failure Rate:{' '}
+							{backendError ? 'N/A' : imagesData.length}
+							<br />
+							<span className='text-xs font-light tracking-tight'>
+								Failure rate of image processing.
+							</span>
+						</h1>
+					</div>
+					<div className='h-20 w-full bg-accent/30 ring ring-accent flex p-4 items-center relative gap-2'>
+						<h1>
+							Average Response Time: {backendError ? 'N/A' : ''}
+							<br />
+							<span className='text-xs font-light tracking-tight'>
+								Average time it takes to analyize image.
+							</span>
+						</h1>
+					</div>
+				</div>
+				{backendError && (
+					<div className='p-4 bg-red-100 text-center dark:bg-red-900/20 ring ring-red-300 dark:ring-red-700'>
+						<p className='text-red-800 dark:text-red-200 font-semibold'>
+							Backend might be down
+						</p>
+						<p className='text-red-600 dark:text-red-300 text-sm'>
+							Unable to connect to the server. Please check if the
+							backend is running.
+						</p>
+					</div>
+				)}
+				{noData && !backendError && !loading && (
+					<div className='mb-4 p-4 bg-yellow-100 dark:bg-yellow-900/20 border border-yellow-300 dark:border-yellow-700 rounded-lg'>
+						<p className='text-yellow-800 dark:text-yellow-200 font-semibold'>
+							No data found
+						</p>
+						<p className='text-yellow-600 dark:text-yellow-300 text-sm'>
+							There are no images available. Upload some samples
+							to get started.
+						</p>
+					</div>
+				)}
+				<div className='flex flex-1 gap-2'>
+					<div className='h-full w-full'>
+						<div className='grid grid-cols-1 md:grid-cols-3 gap-6'>
+							{loading ? (
+								Array.from({ length: 6 }).map((_, index) => (
+									<div
+										key={index}
+										className='rounded-lg overflow-hidden bg-accent animate-pulse'
+									>
+										<div className='w-full h-48 bg-muted'></div>
+										<div className='p-4'>
+											<div className='h-4 bg-muted'></div>
+											<div className='space-y-2'>
+												<div className='h-3 bg-muted rounded w-1/2'></div>
+												<div className='h-3 bg-muted rounded w-5/6'></div>
+												<div className='h-3 bg-muted rounded w-4/6'></div>
+											</div>
+										</div>
+									</div>
+								))
+							) : imagesData.length > 0 ? (
+								imagesData.map((image) => {
+									const src =
+										(image.image_id &&
+											myImages[image.image_id]) ||
+										myImages[String(image.id)] ||
+										'';
+
+									return (
+										<div
+											key={image.id}
+											className='rounded-lg overflow-hidden bg-muted flex flex-col'
+										>
+											<div
+												className='relative w-full'
+												style={{
+													paddingTop: '60%',
+												}}
+											>
+												{src ? (
+													<Image
+														src={src}
+														alt={
+															image.image_id ??
+															`image-${image.id}`
+														}
+														fill
+														className='object-cover'
+													/>
+												) : (
+													<div className='absolute inset-0 bg-muted flex items-center justify-center'>
+														<span className='text-xs'>
+															No preview yet
+														</span>
+													</div>
+												)}
+
+												{image.data === null && (
+													<div className='absolute inset-0 flex items-center justify-center bg-background/40 backdrop-blur-[1px] z-10'>
+														<h1 className='animate-pulse'>
+															Analyzing The
+															Image...
+														</h1>
+													</div>
+												)}
+											</div>
+											<div className='p-4 grow'>
+												<Link
+													href={
+														image.data === null
+															? '#'
+															: `/feed/data/${image.id}`
+													}
+												>
+													<Button
+														className='w-full'
+														disabled={
+															image.data === null
+														}
+													>
+														{image.data === null
+															? 'Wait for model response'
+															: 'Know more about this sample'}
+													</Button>
+												</Link>
+												<PredictionData
+													data={image.data}
+												/>
+											</div>
+										</div>
+									);
+								})
+							) : backendError ? null : (
+								<div className='col-span-full flex items-center justify-center h-64 bg-muted rounded-lg'>
+									<p className='text-muted-foreground'>
+										No images to display
+									</p>
+								</div>
+							)}
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	);
 }

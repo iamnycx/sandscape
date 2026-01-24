@@ -12,7 +12,7 @@ from schemas import ImageDataResponse
 
 # import crud, models
 # from database import SessionLocal, engine, get_db
-from run_model import run_model
+from server.models.run_model import run_model
 
 from fastapi.middleware.cors import CORSMiddleware
 
