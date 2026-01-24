@@ -29,7 +29,7 @@ The application is composed of the following services:
 1. Clone the repository:
 
     ```bash
-    git clone https://github.com/iamnycx/sandscape.git>
+    git clone https://github.com/iamnycx/sandscape.git
     cd sandscape
     ```
 
