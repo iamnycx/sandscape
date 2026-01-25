@@ -6,7 +6,7 @@ import CDF from './cdf';
 import { Button } from '@/components/ui/button';
 import { ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
-import { calculateSandType } from '../../../prediction-data';
+import { calculateSandType } from '../../prediction-data';
 import {
 	cailleuxDispersionA,
 	cailleuxDispersionB,
@@ -267,85 +267,119 @@ export default function SingleDataPage({
 				<div className='bg-muted p-2 rounded-md'>
 					<h1 className='text-2xl'>Trask Sorting Index</h1>
 					<h1>
-						{traskSortingIndex(
-							imageData?.data.grain_prediction.distribution_mm
-								.D75,
-							imageData?.data.grain_prediction.distribution_mm.D25
-						)}
+						{imageData?.data.grain_prediction.distribution_mm.D75 &&
+						imageData?.data.grain_prediction.distribution_mm.D25
+							? traskSortingIndex({
+									d75: imageData.data.grain_prediction
+										.distribution_mm.D75,
+									d25: imageData.data.grain_prediction
+										.distribution_mm.D25,
+							  })
+							: 'N/A'}
 					</h1>
 				</div>
 				<div className='bg-muted p-2 rounded-md'>
 					<h1 className='text-2xl'>Krumbein Index</h1>
 					<h1>
-						{krumbeinIndex(
-							imageData?.data.grain_prediction.distribution_mm
-								.D25,
-							imageData?.data.grain_prediction.distribution_mm.D75
-						)}
+						{imageData?.data.grain_prediction.distribution_mm.D25 &&
+						imageData?.data.grain_prediction.distribution_mm.D75
+							? krumbeinIndex(
+									imageData.data.grain_prediction
+										.distribution_mm.D25,
+									imageData.data.grain_prediction
+										.distribution_mm.D75
+							  )
+							: 'N/A'}
 					</h1>
 				</div>
 				<div className='bg-muted p-2 rounded-md'>
 					<h1 className='text-2xl'>Cailleux Dispersion A</h1>
 					<h1>
-						{cailleuxDispersionA(
-							imageData?.data.grain_prediction.distribution_mm
-								.D50,
-							imageData?.data.grain_prediction.distribution_mm.D75
-						)}
+						{imageData?.data.grain_prediction.distribution_mm.D50 &&
+						imageData?.data.grain_prediction.distribution_mm.D75
+							? cailleuxDispersionA(
+									imageData.data.grain_prediction
+										.distribution_mm.D50,
+									imageData.data.grain_prediction
+										.distribution_mm.D75
+							  )
+							: 'N/A'}
 					</h1>
 				</div>
 				<div className='bg-muted p-2 rounded-md'>
 					<h1 className='text-2xl'>Cailleux Dispersion B</h1>
 					<h1>
-						{cailleuxDispersionB(
-							imageData?.data.grain_prediction.distribution_mm
-								.D25,
-							imageData?.data.grain_prediction.distribution_mm.D50
-						)}
+						{imageData?.data.grain_prediction.distribution_mm.D25 &&
+						imageData?.data.grain_prediction.distribution_mm.D50
+							? cailleuxDispersionB(
+									imageData.data.grain_prediction
+										.distribution_mm.D25,
+									imageData.data.grain_prediction
+										.distribution_mm.D50
+							  )
+							: 'N/A'}
 					</h1>
 				</div>
 				<div className='bg-muted p-2 rounded-md'>
 					<h1 className='text-2xl'>Pomerol Heterometry</h1>
 					<h1>
-						{pomerolHeterometry(
-							imageData?.data.grain_prediction.distribution_mm
-								.D25,
-							imageData?.data.grain_prediction.distribution_mm.D75
-						)}
+						{imageData?.data.grain_prediction.distribution_mm.D25 &&
+						imageData?.data.grain_prediction.distribution_mm.D75
+							? pomerolHeterometry(
+									imageData.data.grain_prediction
+										.distribution_mm.D25,
+									imageData.data.grain_prediction
+										.distribution_mm.D75
+							  )
+							: 'N/A'}
 					</h1>
 				</div>
 				<div className='bg-muted p-2 rounded-md'>
 					<h1 className='text-2xl'>Otto Inman Dispersion</h1>
 					<h1>
-						{ottoInmanDispersion(
-							imageData?.data.grain_prediction.distribution_mm
-								.D16,
-							imageData?.data.grain_prediction.distribution_mm.D84
-						)}
+						{imageData?.data.grain_prediction.distribution_mm.D16 &&
+						imageData?.data.grain_prediction.distribution_mm.D84
+							? ottoInmanDispersion(
+									imageData.data.grain_prediction
+										.distribution_mm.D16,
+									imageData.data.grain_prediction
+										.distribution_mm.D84
+							  )
+							: 'N/A'}
 					</h1>
 				</div>
 				<div className='bg-muted p-2 rounded-md'>
 					<h1 className='text-2xl'>Folk Ward Mean Phi</h1>
 					<h1>
-						{folkWardMeanPhi(
-							imageData?.data.grain_prediction.distribution_mm
-								.D16,
-							imageData?.data.grain_prediction.distribution_mm
-								.D50,
-							imageData?.data.grain_prediction.distribution_mm.D84
-						)}
+						{imageData?.data.grain_prediction.distribution_mm.D16 &&
+						imageData?.data.grain_prediction.distribution_mm.D50 &&
+						imageData?.data.grain_prediction.distribution_mm.D84
+							? folkWardMeanPhi(
+									imageData.data.grain_prediction
+										.distribution_mm.D16,
+									imageData.data.grain_prediction
+										.distribution_mm.D50,
+									imageData.data.grain_prediction
+										.distribution_mm.D84
+							  )
+							: 'N/A'}
 					</h1>
 				</div>
 				<div className='bg-muted p-2 rounded-md'>
 					<h1 className='text-2xl'>Trask Asymmetry</h1>
 					<h1>
-						{traskAsymmetry(
-							imageData?.data.grain_prediction.distribution_mm
-								.D16,
-							imageData?.data.grain_prediction.distribution_mm
-								.D50,
-							imageData?.data.grain_prediction.distribution_mm.D84
-						)}
+						{imageData?.data.grain_prediction.distribution_mm.D25 &&
+						imageData?.data.grain_prediction.distribution_mm.D50 &&
+						imageData?.data.grain_prediction.distribution_mm.D75
+							? traskAsymmetry(
+									imageData.data.grain_prediction
+										.distribution_mm.D25,
+									imageData.data.grain_prediction
+										.distribution_mm.D50,
+									imageData.data.grain_prediction
+										.distribution_mm.D75
+							  )
+							: 'N/A'}
 					</h1>
 				</div>
 			</div>

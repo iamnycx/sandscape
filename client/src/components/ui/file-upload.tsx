@@ -1,29 +1,7 @@
 import { cn } from '@/lib/utils';
-import React, { useRef, useState } from 'react';
-import { motion } from 'motion/react';
+import { useRef, useState, useEffect } from 'react';
 import { IconUpload } from '@tabler/icons-react';
 import { useDropzone } from 'react-dropzone';
-
-const mainVariant = {
-	initial: {
-		x: 0,
-		y: 0,
-	},
-	animate: {
-		x: 20,
-		y: -20,
-		opacity: 0.9,
-	},
-};
-
-const secondaryVariant = {
-	initial: {
-		opacity: 0,
-	},
-	animate: {
-		opacity: 1,
-	},
-};
 
 export const FileUpload = ({
 	onChange,
@@ -31,11 +9,27 @@ export const FileUpload = ({
 	onChange?: (files: File[]) => void;
 }) => {
 	const [files, setFiles] = useState<File[]>([]);
+	const [backendUp, setBackendUp] = useState(false);
 	const fileInputRef = useRef<HTMLInputElement>(null);
 
+	useEffect(() => {
+		const checkBackend = async () => {
+			try {
+				const res = await fetch('/api/health');
+				setBackendUp(res.ok);
+			} catch {
+				setBackendUp(false);
+			}
+		};
+		checkBackend();
+		const interval = setInterval(checkBackend, 30000);
+		return () => clearInterval(interval);
+	}, []);
+
 	const handleFileChange = (newFiles: File[]) => {
-		setFiles((prevFiles) => [...prevFiles, ...newFiles]);
-		onChange && onChange(newFiles);
+		const singleFile = newFiles.slice(0, 1);
+		setFiles(singleFile);
+		onChange && onChange(singleFile);
 	};
 
 	const handleClick = () => {
@@ -45,6 +39,10 @@ export const FileUpload = ({
 	const { getRootProps, isDragActive } = useDropzone({
 		multiple: false,
 		noClick: true,
+		accept: {
+			'image/*': [],
+		},
+		disabled: !backendUp,
 		onDrop: handleFileChange,
 		onDropRejected: (error) => {
 			console.log(error);
@@ -53,126 +51,94 @@ export const FileUpload = ({
 
 	return (
 		<div className='flex items-center' {...getRootProps()}>
-			<motion.div
+			<div
 				onClick={handleClick}
-				whileHover='animate'
 				className='p-10 group/file h-[75vh] flex justify-center cursor-pointer w-full relative bg-muted/30 ring ring-accent overflow-hidden'
 			>
 				<input
 					ref={fileInputRef}
 					id='file-upload-handle'
 					type='file'
+					accept='image/*'
+					multiple={false}
+					disabled={!backendUp}
 					onChange={(e) =>
 						handleFileChange(Array.from(e.target.files || []))
 					}
 					className='hidden'
 				/>
 				<div className='flex flex-col items-center justify-center'>
-					<p className='relative z-20 font-medium text-3xl'>
+					<p className='relative z-20 font-medium text-xl'>
 						Upload Sand Sample
 					</p>
-					<p className='relative z-20 tracking-tight text-balance leading-relaxed text-center mt-4'>
-						Drag or drop your image here or click to upload
-					</p>
-					<div className='relative w-full mt-10 max-w-xl mx-auto'>
+
+					<div className='relative w-full mt-20 max-w-xl mx-auto'>
 						{files.length > 0 &&
 							files.map((file, idx) => (
-								<motion.div
+								<div
 									key={'file' + idx}
-									layoutId={
-										idx === 0
-											? 'file-upload'
-											: 'file-upload-' + idx
-									}
 									className={cn(
 										'relative overflow-hidden z-40 flex flex-col items-start justify-start md:h-24 p-4 mt-4 w-full mx-auto',
 										'shadow-sm'
 									)}
 								>
 									<div className='flex justify-between w-full items-center gap-4'>
-										<motion.p
-											initial={{ opacity: 0 }}
-											animate={{ opacity: 1 }}
-											layout
-											className='truncate max-w-xs'
-										>
+										<p className='truncate max-w-xs'>
 											{file.name}
-										</motion.p>
-										<motion.p
-											initial={{ opacity: 0 }}
-											animate={{ opacity: 1 }}
-											layout
-											className='px-2 py-1 w-fit shrink-0 text-sm shadow-input'
-										>
+										</p>
+										<p className='px-2 py-1 w-fit shrink-0 text-sm shadow-input'>
 											{(
 												file.size /
 												(1024 * 1024)
 											).toFixed(2)}{' '}
 											MB
-										</motion.p>
+										</p>
 									</div>
 
 									<div className='flex text-sm md:flex-row flex-col items-start md:items-center w-full mt-2 justify-between'>
-										<motion.p
-											initial={{ opacity: 0 }}
-											animate={{ opacity: 1 }}
-											layout
-											className='px-1 py-0.5 bg-muted '
-										>
+										<p className='px-1 py-0.5 bg-muted '>
 											{file.type}
-										</motion.p>
+										</p>
 
-										<motion.p
-											initial={{ opacity: 0 }}
-											animate={{ opacity: 1 }}
-											layout
-										>
+										<p>
 											modified{' '}
 											{new Date(
 												file.lastModified
 											).toLocaleDateString()}
-										</motion.p>
+										</p>
 									</div>
-								</motion.div>
+								</div>
 							))}
 						{!files.length && (
-							<motion.div
-								layoutId='file-upload'
-								variants={mainVariant}
-								transition={{
-									type: 'spring',
-									stiffness: 300,
-									damping: 20,
-								}}
+							<div
 								className={cn(
-									'relative z-40 bg-muted ring ring-accent flex items-center justify-center h-32 mt-4 w-full max-w-[8rem] mx-auto',
+									'relative z-40 ring ring-accent flex items-center justify-center h-32 mt-4 w-full max-w-[8rem] mx-auto',
 									'shadow-[0px_10px_50px_rgba(0,0,0,0.1)]'
 								)}
 							>
 								{isDragActive ? (
-									<motion.p
-										initial={{ opacity: 0 }}
-										animate={{ opacity: 1 }}
-										className='flex flex-col items-center'
-									>
+									<p className='flex flex-col items-center'>
 										Drop it
 										<IconUpload className='h-4 w-4' />
-									</motion.p>
+									</p>
 								) : (
 									<IconUpload className='h-4 w-4' />
 								)}
-							</motion.div>
+							</div>
 						)}
 
 						{!files.length && (
-							<motion.div
-								variants={secondaryVariant}
-								className='absolute opacity-0 border border-dashed inset-0 z-30 bg-transparent flex items-center justify-center h-32 mt-4 w-full max-w-[8rem] mx-auto'
-							></motion.div>
+							<div className='absolute opacity-0 border border-dashed inset-0 z-30 bg-transparent flex items-center justify-center h-32 mt-4 w-full max-w-[8rem] mx-auto'></div>
 						)}
 					</div>
+
+					<p className='relative z-20 tracking-tight text-balance leading-relaxed text-center mt-16'>
+						{backendUp
+							? 'Drag or drop your image here or click to upload'
+							: 'Backend is down. Check if the backend is running'}
+					</p>
 				</div>
-			</motion.div>
+			</div>
 		</div>
 	);
 };

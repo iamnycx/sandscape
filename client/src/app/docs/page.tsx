@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
+import PipelineDocs from './pipeline';
 
 const navItems = [
 	{ id: 'overview', label: 'Overview', icon: BookOpen },
@@ -84,7 +85,7 @@ export default function DocsPage() {
 				</div>
 			</aside>
 
-			<main className='flex-1 overflow-y-auto pt-32'>
+			<main className='flex-1 overflow-y-auto pt-18'>
 				<div className='p-8 space-y-12'>
 					<section id='overview' className='space-y-8'>
 						<div className='mb-8'>
@@ -99,7 +100,7 @@ export default function DocsPage() {
 							</Link>
 						</div>
 						<div className='space-y-8'>
-							<div className='bg-card ring ring-accent p-6'>
+							<div className='py-6'>
 								<div className='flex items-center gap-3 mb-4'>
 									<Zap className='w-6 h-6 text-primary' />
 									<h2 className='text-xl font-semibold text-card-foreground'>
@@ -118,11 +119,11 @@ export default function DocsPage() {
 											The Challenge
 										</p>
 										<i>
-											"Build a low-cost, camera-based
+											Building a low-cost, camera-based
 											automated mapping system that
 											estimates sand grain size
 											distribution and classifies beaches,
-											with GNSS/GPS integration."
+											with GNSS/GPS integration.
 										</i>
 									</div>
 									<p className='text-lg leading-relaxed'>
@@ -136,7 +137,7 @@ export default function DocsPage() {
 								</div>
 							</div>
 
-							<div className='bg-card ring ring-accent p-6'>
+							<div className='py-6'>
 								<div className='flex items-center gap-3 mb-4'>
 									<Settings className='w-6 h-6 text-primary' />
 									<h2 className='text-xl font-semibold text-card-foreground'>
@@ -200,7 +201,7 @@ export default function DocsPage() {
 								</div>
 							</div>
 
-							<div className='bg-card ring ring-accent p-6'>
+							<div className='py-6'>
 								<div className='flex items-center gap-3 mb-4'>
 									<BarChart3 className='w-6 h-6 text-primary' />
 									<h2 className='text-xl font-semibold text-card-foreground'>
@@ -259,7 +260,7 @@ export default function DocsPage() {
 							</Link>
 						</div>
 
-						<div className='bg-card ring ring-accent p-6'>
+						<div className='py-6'>
 							<div className='flex items-center gap-3 mb-6'>
 								<Camera className='w-6 h-6 text-primary' />
 								<h2 className='text-xl font-semibold text-card-foreground'>
@@ -325,62 +326,7 @@ export default function DocsPage() {
 							</div>
 						</div>
 					</section>
-
-					<section id='pipeline' className='space-y-8'>
-						<div className='mb-8'>
-							<Link
-								href='#overview'
-								className='text-2xl font-medium mb-4 group'
-							>
-								<span className='group-hover:text-foreground text-muted-foreground transition-colors duration-300 ease-in-out'>
-									#{' '}
-								</span>
-								Processing Pipeline
-							</Link>
-						</div>
-
-						<div className='bg-card ring ring-accent p-6'>
-							<div className='flex items-center gap-3 mb-4'>
-								<Zap className='w-6 h-6 text-primary' />
-								<h2 className='text-xl font-semibold text-card-foreground'>
-									Processing Pipeline
-								</h2>
-							</div>
-							<div className='space-y-4'>
-								<p className='text-card-foreground text-lg'>
-									Our automated pipeline transforms your image
-									into comprehensive sediment data:
-								</p>
-								<div className='bg-muted p-8'>
-									<div className='flex flex-col items-center gap-4 text-sm'>
-										<span className='bg-chart-1 text-primary-foreground px-5 py-2'>
-											Upload Image
-										</span>
-										<ArrowDown />
-										<span className='bg-chart-2 text-primary-foreground px-5 py-2'>
-											Preprocessing
-										</span>
-										<ArrowDown />
-										<span className='bg-chart-3 text-primary-foreground px-5 py-2'>
-											Segmentation
-										</span>
-										<ArrowDown />
-										<span className='bg-chart-4 text-primary-foreground px-5 py-2'>
-											Scale Calibration
-										</span>
-										<ArrowDown />
-										<span className='bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 px-5 py-2'>
-											Analysis
-										</span>
-										<ArrowDown />
-										<span className='bg-indigo-100 dark:bg-indigo-900 text-indigo-800 dark:text-indigo-200 px-5 py-2'>
-											Results
-										</span>
-									</div>
-								</div>
-							</div>
-						</div>
-					</section>
+					<PipelineDocs />
 
 					<section id='parameters' className='space-y-8'>
 						<div className='mb-8'>
@@ -395,7 +341,7 @@ export default function DocsPage() {
 							</Link>
 						</div>
 
-						<div className='bg-card ring ring-accent p-6'>
+						<div className='py-6'>
 							<div className='flex items-center gap-3 mb-4'>
 								<BarChart3 className='w-6 h-6 text-primary' />
 								<h2 className='text-xl font-semibold text-card-foreground'>
@@ -447,7 +393,7 @@ export default function DocsPage() {
 							</Link>
 						</div>
 
-						<div className='bg-card ring ring-accent p-6'>
+						<div className='py-6'>
 							<div className='flex items-center gap-3 mb-4'>
 								<ImageIcon className='w-6 h-6 text-primary' />
 								<h2 className='text-xl font-semibold text-card-foreground'>
@@ -458,7 +404,7 @@ export default function DocsPage() {
 								<p className='text-muted-foreground text-lg'>
 									For best results, follow these guidelines:
 								</p>
-								<div className='grid gap-4'>
+								<div className='grid gap-2'>
 									{[
 										'Ensure image is sharp and well-lit',
 										'Sand grains should be clearly visible',
@@ -469,9 +415,9 @@ export default function DocsPage() {
 									].map((guideline, index) => (
 										<div
 											key={index}
-											className='flex items-center gap-3 p-3 bg-muted'
+											className='flex items-center gap-3 py-3'
 										>
-											<div className='w-6 h-6 bg-primary text-primary-foreground flex items-center justify-center text-sm font-medium shrink-0'>
+											<div className='w-6 h-6 ring ring-primary/30 text-primary flex items-center justify-center text-sm font-medium shrink-0'>
 												{index + 1}
 											</div>
 											<p className='text-accent-foreground'>
@@ -485,10 +431,10 @@ export default function DocsPage() {
 
 						<div className='bg-card ring ring-accent text-center p-10 space-y-8'>
 							<div className='space-y-2'>
-								<h3 className='text-3xl font-medium tracking-tighter text-card-foreground'>
+								<h3 className='text-xl font-medium tracking-tighter text-card-foreground'>
 									Ready to Get Started?
 								</h3>
-								<p className='text-muted-foreground text-lg'>
+								<p className='text-muted-foreground text-sm'>
 									Upload your first sand sample and see the
 									power of automated sediment analysis.
 								</p>

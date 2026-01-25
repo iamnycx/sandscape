@@ -2,10 +2,8 @@ from ultralytics import YOLO
 import cv2
 import numpy as np
 
-# Model initialization and readiness state
 model_yolo = None
 _model_ready = False
-
 
 def _initialize_model():
     """Initialize the YOLO model."""
@@ -20,10 +18,7 @@ def _initialize_model():
         _model_ready = False
         model_yolo = None
 
-
-# Initialize model on module import
 _initialize_model()
-
 
 def is_model_ready() -> bool:
     """Check if the model is ready for inference."""
@@ -45,13 +40,11 @@ def run_inference(input_image, confidence_threshold: float = 0.5):
     """Run inference on an image using YOLO11n model."""
     global model_yolo
 
-    # Check if model is ready
     if not is_model_ready():
         print("Model not ready for inference")
         return {"detections": [], "results": None}
 
     try:
-        # Make predictions and get raw results
         results = model_yolo.predict(
             imgsz=640,
             source=input_image,
@@ -61,17 +54,13 @@ def run_inference(input_image, confidence_threshold: float = 0.5):
             verbose=False,
         )
 
-        # Extract detections (bounding boxes, class names, and confidences)
         detections = results[0].boxes
 
         if len(detections) == 0:
             return
 
-        # Take the highest confidence detection
         box = detections[0]
         x1, y1, x2, y2 = map(int, box.xyxy[0].tolist())
-
-        # Get label
 
         classidx = int(box.cls.item())
         new_lab = {0: 1, 1: 4, 2: 2, 3: 3, 4: 0}
@@ -79,7 +68,6 @@ def run_inference(input_image, confidence_threshold: float = 0.5):
         lab = {0: "50 paise", 1: "₹1", 2: "₹2", 3: "₹5", 4: "₹10"}
         classname = lab[predicted_label]
 
-        # Add a little padding to the box so we don't cut off the edges of the circle
         padding = 20
         h, w = input_image.shape[:2]
         x1 = max(0, x1 - padding)
@@ -87,17 +75,13 @@ def run_inference(input_image, confidence_threshold: float = 0.5):
         x2 = min(w, x2 + padding)
         y2 = min(h, y2 + padding)
 
-        print(f"{classname}    - Coin detected at [{x1}, {y1}, {x2}, {y2}]")
+        print(f"{classname} - coin detected at [{x1}, {y1}, {x2}, {y2}]")
 
-        # 3. CROP (Region of Interest)
-        # We work only on this small slice now, which makes CV2 very fast and accurate
         roi = input_image[y1:y2, x1:x2].copy()
 
-        # 4. CV2 FINE MEASUREMENT (Hough Circle)
         gray = cv2.cvtColor(roi, cv2.COLOR_BGR2GRAY)
-        gray = cv2.medianBlur(gray, 5)  # Blur to remove noise
+        gray = cv2.medianBlur(gray, 5)
 
-        # Detect circles inside the YOLO box
         circles = cv2.HoughCircles(
             gray,
             cv2.HOUGH_GRADIENT,
@@ -111,15 +95,15 @@ def run_inference(input_image, confidence_threshold: float = 0.5):
 
         if circles is not None:
             circles = np.uint16(np.around(circles))
-            coin = circles[0][0]  # Take the strongest circle found
+            coin = circles[0][0]
             center_x, center_y, radius_px = coin
 
             diameter_px = radius_px * 2
             mm_per_pixel = COIN_DIAMETER_MM / diameter_px
 
-            print(f"    - Coin detected at ({center_x}, {center_y})")
-            print(f"    - Diameter: {diameter_px}px")
-            print(f"    - Scale: {mm_per_pixel:.4f} mm/pixel")
+            print(f" - Coin detected at ({center_x}, {center_y})")
+            print(f" - Diameter: {diameter_px}px")
+            print(f" - Scale: {mm_per_pixel:.4f} mm/pixel")
 
             return {
                 "mm_per_pixel": float(mm_per_pixel),
@@ -135,5 +119,4 @@ def run_inference(input_image, confidence_threshold: float = 0.5):
             )
 
     except Exception as e:
-        # If there's an error, return empty structure
         print(f"Error in YOLO detection: {e}")

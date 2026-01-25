@@ -10,7 +10,6 @@ from logger import logger
 app = FastAPI()
 
 
-# Health check endpoint
 @app.get(AIP_HEALTH_ROUTE, status_code=status.HTTP_200_OK)
 def health_check():
     """Health check endpoint for Vertex AI."""
