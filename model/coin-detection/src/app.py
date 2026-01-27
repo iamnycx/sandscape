@@ -1,31 +1,42 @@
 from fastapi import FastAPI, HTTPException, status, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from models import PredictionResponse
 from inference import (
     get_image_from_bytes,
     is_model_ready,
     run_inference,
 )
-from env import AIP_HEALTH_ROUTE, AIP_PREDICT_ROUTE
 from logger import logger
 
 app = FastAPI()
 
+origins = ["*"]
+methods = ["*"]
+headers = ["*"]
 
-@app.get(AIP_HEALTH_ROUTE, status_code=status.HTTP_200_OK)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=methods,
+    allow_headers=headers,
+)
+
+
+@app.get("/", status_code=status.HTTP_200_OK)
 def health_check():
-    """Health check endpoint for Vertex AI."""
     if not is_model_ready():
         raise HTTPException(status_code=503, detail="Model not ready")
     return {"status": "healthy"}
 
 
-#
-@app.post(AIP_PREDICT_ROUTE, response_model=dict[str, object])
+@app.post("/predict", response_model=PredictionResponse)
 async def predict(image: UploadFile):
-    """Prediction endpoint for Vertex AI."""
     try:
         # Read image bytes from the uploaded file
         image_bytes = await image.read()
         input_image = get_image_from_bytes(image_bytes)
+
         predictions = run_inference(input_image)
         logger.info(f"Predictions: {predictions}")
         return predictions

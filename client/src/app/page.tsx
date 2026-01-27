@@ -57,7 +57,10 @@ export default function Home() {
 		const fetchData = async () => {
 			try {
 				const response = await fetch('http://localhost:8080/image');
-				const data: ImageDataType[] = await response.json();
+				const data = await response.json();
+				if (!Array.isArray(data)) {
+					throw new Error('Invalid data format: expected array');
+				}
 				if (!mounted) return;
 				setImagesData((prevData) => {
 					const hasChanged =
@@ -132,7 +135,7 @@ export default function Home() {
 		<div className='flex flex-1 scroll-auto py-18'>
 			<div className='flex h-full w-full flex-1 flex-col gap-2 p-2 md:p-10'>
 				<div className='grid grid-cols-1 md:grid-cols-3 gap-4 mb-2'>
-					<div className='h-20 w-full bg-accent/30 ring ring-accent flex p-4 items-center relative gap-2 '>
+					<div className='h-20 w-full border border-dashed border-foreground bg-accent/25 flex p-4 items-center relative gap-2 '>
 						<h1>
 							Total Images:{' '}
 							{backendError ? 'N/A' : imagesData.length}
@@ -142,7 +145,7 @@ export default function Home() {
 							</span>
 						</h1>
 					</div>
-					<div className='h-20 w-full bg-accent/30 ring ring-accent flex p-4 items-center relative gap-2 '>
+					<div className='h-20 w-full border border-dashed border-foreground bg-accent/25 flex p-4 items-center relative gap-2 '>
 						<h1>
 							Failure Rate:{' '}
 							{backendError ? 'N/A' : imagesData.length}
@@ -152,7 +155,7 @@ export default function Home() {
 							</span>
 						</h1>
 					</div>
-					<div className='h-20 w-full bg-accent/30 ring ring-accent flex p-4 items-center relative gap-2'>
+					<div className='h-20 w-full border border-dashed border-foreground bg-accent/25 flex p-4 items-center relative gap-2'>
 						<h1>
 							Average Response Time: {backendError ? 'N/A' : ''}
 							<br />
@@ -162,129 +165,143 @@ export default function Home() {
 						</h1>
 					</div>
 				</div>
-				{backendError && (
-					<div className='p-4 bg-red-100 text-center dark:bg-red-900/20 ring ring-red-300 dark:ring-red-700'>
-						<p className='text-red-800 dark:text-red-200 font-semibold'>
-							Backend might be down
-						</p>
-						<p className='text-red-600 dark:text-red-300 text-sm'>
-							Unable to connect to the server. Please check if the
-							backend is running.
-						</p>
-					</div>
-				)}
-				{noData && !backendError && !loading && (
-					<div className='mb-4 p-4 bg-yellow-100 dark:bg-yellow-900/20 border border-yellow-300 dark:border-yellow-700 rounded-lg'>
-						<p className='text-yellow-800 dark:text-yellow-200 font-semibold'>
-							No data found
-						</p>
-						<p className='text-yellow-600 dark:text-yellow-300 text-sm'>
-							There are no images available. Upload some samples
-							to get started.
-						</p>
-					</div>
-				)}
-				<div className='flex flex-1 gap-2'>
-					<div className='h-full w-full'>
-						<div className='grid grid-cols-1 md:grid-cols-3 gap-6'>
-							{loading ? (
-								Array.from({ length: 6 }).map((_, index) => (
-									<div
-										key={index}
-										className='rounded-lg overflow-hidden bg-accent animate-pulse'
-									>
-										<div className='w-full h-48 bg-muted'></div>
-										<div className='p-4'>
-											<div className='h-4 bg-muted'></div>
-											<div className='space-y-2'>
-												<div className='h-3 bg-muted rounded w-1/2'></div>
-												<div className='h-3 bg-muted rounded w-5/6'></div>
-												<div className='h-3 bg-muted rounded w-4/6'></div>
-											</div>
-										</div>
-									</div>
-								))
-							) : imagesData.length > 0 ? (
-								imagesData.map((image) => {
-									const src =
-										(image.image_id &&
-											myImages[image.image_id]) ||
-										myImages[String(image.id)] ||
-										'';
-
-									return (
-										<div
-											key={image.id}
-											className='rounded-lg overflow-hidden bg-muted flex flex-col'
-										>
-											<div
-												className='relative w-full'
-												style={{
-													paddingTop: '60%',
-												}}
-											>
-												{src ? (
-													<Image
-														src={src}
-														alt={
-															image.image_id ??
-															`image-${image.id}`
-														}
-														fill
-														className='object-cover'
-													/>
-												) : (
-													<div className='absolute inset-0 bg-muted flex items-center justify-center'>
-														<span className='text-xs'>
-															No preview yet
-														</span>
-													</div>
-												)}
-
-												{image.data === null && (
-													<div className='absolute inset-0 flex items-center justify-center bg-background/40 backdrop-blur-[1px] z-10'>
-														<h1 className='animate-pulse'>
-															Analyzing The
-															Image...
-														</h1>
-													</div>
-												)}
-											</div>
-											<div className='p-4 grow'>
-												<Link
-													href={
-														image.data === null
-															? '#'
-															: `/feed/data/${image.id}`
-													}
-												>
-													<Button
-														className='w-full'
-														disabled={
-															image.data === null
-														}
-													>
-														{image.data === null
-															? 'Wait for model response'
-															: 'Know more about this sample'}
-													</Button>
-												</Link>
-												<PredictionData
-													data={image.data}
-												/>
-											</div>
-										</div>
-									);
-								})
-							) : backendError ? null : (
-								<div className='col-span-full flex items-center justify-center h-64 bg-muted rounded-lg'>
-									<p className='text-muted-foreground'>
-										No images to display
-									</p>
-								</div>
-							)}
+				<div className='h-full'>
+					{backendError ? (
+						<div className='h-full p-4 bg-red-100 text-center dark:bg-red-900/20 border border-dashed border-red-300 dark:border-red-700 flex items-center justify-center'>
+							<div>
+								<p className='text-red-800 dark:text-red-200 font-semibold'>
+									Backend might be down
+								</p>
+								<p className='text-red-600 dark:text-red-300 text-sm'>
+									Unable to connect to the server. Please
+									check if the backend is running.
+								</p>
+							</div>
 						</div>
-					</div>
+					) : noData && !loading ? (
+						<div className='h-full p-4 bg-yellow-100 dark:bg-yellow-900/20 border border-yellow-300 dark:border-yellow-700 rounded-lg flex items-center justify-center'>
+							<div>
+								<p className='text-yellow-800 dark:text-yellow-200 font-semibold'>
+									No data found
+								</p>
+								<p className='text-yellow-600 dark:text-yellow-300 text-sm'>
+									There are no images available. Upload some
+									samples to get started.
+								</p>
+							</div>
+						</div>
+					) : (
+						<div className='h-full flex gap-2'>
+							<div className='h-full w-full'>
+								<div className='grid grid-cols-1 md:grid-cols-3 gap-6'>
+									{loading
+										? Array.from({ length: 6 }).map(
+												(_, index) => (
+													<div
+														key={index}
+														className='rounded-lg overflow-hidden bg-accent animate-pulse'
+													>
+														<div className='w-full h-48 bg-muted'></div>
+														<div className='p-4'>
+															<div className='h-4 bg-muted'></div>
+															<div className='space-y-2'>
+																<div className='h-3 bg-muted rounded w-1/2'></div>
+																<div className='h-3 bg-muted rounded w-5/6'></div>
+																<div className='h-3 bg-muted rounded w-4/6'></div>
+															</div>
+														</div>
+													</div>
+												)
+										  )
+										: imagesData.map((image) => {
+												const src =
+													(image.image_id &&
+														myImages[
+															image.image_id
+														]) ||
+													myImages[
+														String(image.id)
+													] ||
+													'';
+
+												return (
+													<div
+														key={image.id}
+														className='rounded-lg overflow-hidden bg-muted flex flex-col'
+													>
+														<div
+															className='relative w-full'
+															style={{
+																paddingTop:
+																	'60%',
+															}}
+														>
+															{src ? (
+																<Image
+																	src={src}
+																	alt={
+																		image.image_id ??
+																		`image-${image.id}`
+																	}
+																	fill
+																	className='object-cover'
+																/>
+															) : (
+																<div className='absolute inset-0 bg-muted flex items-center justify-center'>
+																	<span className='text-xs'>
+																		No
+																		preview
+																		yet
+																	</span>
+																</div>
+															)}
+
+															{image.data ===
+																null && (
+																<div className='absolute inset-0 flex items-center justify-center bg-background/40 backdrop-blur-[1px] z-10'>
+																	<h1 className='animate-pulse'>
+																		Analyzing
+																		The
+																		Image...
+																	</h1>
+																</div>
+															)}
+														</div>
+														<div className='p-4 grow'>
+															<Link
+																href={
+																	image.data ===
+																	null
+																		? '#'
+																		: `/feed/data/${image.id}`
+																}
+															>
+																<Button
+																	className='w-full'
+																	disabled={
+																		image.data ===
+																		null
+																	}
+																>
+																	{image.data ===
+																	null
+																		? 'Wait for model response'
+																		: 'Know more about this sample'}
+																</Button>
+															</Link>
+															<PredictionData
+																data={
+																	image.data
+																}
+															/>
+														</div>
+													</div>
+												);
+										  })}
+								</div>
+							</div>
+						</div>
+					)}
 				</div>
 			</div>
 		</div>

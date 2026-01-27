@@ -1,27 +1,31 @@
-# Use Miniconda as base image
-FROM continuumio/miniconda3
+FROM tensorflow/tensorflow:latest-gpu
 
-# Set work directory
+RUN apt-get update && apt-get install -y \
+    libgl1-mesa-glx \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN pip install --no-cache-dir \
+    scipy \
+    matplotlib \
+    pandas \
+    scikit-learn \
+    joblib \
+    Pillow \
+    tqdm \
+    scikit-image 
+
+RUN pip install --no-cache-dir \
+    fastapi[all] \
+    uvicorn[standard] \
+    python-multipart \
+    loguru
+
 WORKDIR /app
+COPY src/ ./src/
 
-# Copy conda environment file
-COPY conda_env/sedinet.yml .
+RUN mkdir -p /app/logs
+ENV PYTHONPATH=/app/src
 
-# Create conda environment
-RUN conda env create -f sedinet.yml && conda clean -a
+EXPOSE 80
 
-# Activate environment
-RUN echo "source activate sedinet" > ~/.bashrc
-ENV PATH /opt/conda/envs/sedinet/bin:$PATH
-
-# Install FastAPI
-RUN conda run -n sedinet pip install fastapi uvicorn
-
-# Copy application code
-COPY . .
-
-# Expose port
-EXPOSE 6081
-
-# Run the application
-CMD ["conda", "run", "-n", "sedinet", "uvicorn", "app:app", "--host", "0.0.0.0", "--port", "6081"]
+ENTRYPOINT ["python", "src/main.py"]

@@ -1,6 +1,5 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
 import {
 	Zap,
 	BarChart3,
@@ -14,7 +13,6 @@ import {
 	Check,
 	ArrowDown,
 } from 'lucide-react';
-import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import PipelineDocs from './pipeline';
 
@@ -27,27 +25,6 @@ const navItems = [
 ];
 
 export default function DocsPage() {
-	const [activeSection, setActiveSection] = useState('overview');
-
-	useEffect(() => {
-		const observer = new IntersectionObserver(
-			(entries) => {
-				entries.forEach((entry) => {
-					if (entry.isIntersecting) {
-						setActiveSection(entry.target.id);
-					}
-				});
-			},
-			{ threshold: 0.5, rootMargin: '-50% 0px -50% 0px' }
-		);
-
-		navItems.forEach((item) => {
-			const element = document.getElementById(item.id);
-			if (element) observer.observe(element);
-		});
-
-		return () => observer.disconnect();
-	}, []);
 
 	const scrollToSection = (id: string) => {
 		const element = document.getElementById(id);
@@ -68,14 +45,9 @@ export default function DocsPage() {
 							<button
 								key={item.id}
 								onClick={() => scrollToSection(item.id)}
-								className={cn(
-									'flex items-center gap-3 group px-3 py-2 text-md transition-colors duration-300 ease-in-out w-full text-left',
-									activeSection === item.id
-										? 'text-foreground'
-										: 'text-muted-foreground'
-								)}
+								className='flex items-center gap-3 group px-3 py-2 text-md transition-colors duration-300 ease-in-out w-full text-left'
 							>
-								<item.icon className='w-4 h-4 group-hover:text-foreground transition-colors duration-300 ease-in-out' />
+								<item.icon className='w-4 h-4 group-hover:text-foreground transition-colors text-muted-foreground duration-300 ease-in-out' />
 								<span className='group-hover:translate-x-1 transition-transform duration-300 ease-in-out'>
 									{item.label}
 								</span>
@@ -102,31 +74,31 @@ export default function DocsPage() {
 						<div className='space-y-8'>
 							<div className='py-6'>
 								<div className='flex items-center gap-3 mb-4'>
-									<Zap className='w-6 h-6 text-primary' />
+									<Zap className='w-6 h-6 text-primary' strokeWidth={1}/>
 									<h2 className='text-xl font-semibold text-card-foreground'>
 										What is SandSnap?
 									</h2>
 								</div>
 								<div className='space-y-8 text-card-foreground'>
-									<p className='text-lg leading-relaxed'>
+									<p>
 										SandSnap started as a simple solution to
 										a complex problem: building a low-cost,
 										camera-based automated mapping system
 										for sand grain size analysis.
 									</p>
-									<div className='bg-accent/50 p-4 border-l-4 border-primary'>
-										<p className='font-medium text-accent-foreground mb-2'>
+									<div className='bg-accent/25 border border-dashed border-foreground p-8'>
+										<p className='font-medium text-primary mb-2'>
 											The Challenge
 										</p>
-										<i>
+										<p>
 											Building a low-cost, camera-based
 											automated mapping system that
 											estimates sand grain size
 											distribution and classifies beaches,
 											with GNSS/GPS integration.
-										</i>
+										</p>
 									</div>
-									<p className='text-lg leading-relaxed'>
+									<p>
 										What began as a software team's
 										exploration into coastal geomorphology
 										turned into a comprehensive platform
@@ -139,20 +111,20 @@ export default function DocsPage() {
 
 							<div className='py-6'>
 								<div className='flex items-center gap-3 mb-4'>
-									<Settings className='w-6 h-6 text-primary' />
+									<Settings className='w-6 h-6 text-primary' strokeWidth={1}/>
 									<h2 className='text-xl font-semibold text-card-foreground'>
 										What We Built
 									</h2>
 								</div>
 								<div className='space-y-4'>
-									<p className='text-lg text-card-foreground'>
+									<p className='text-card-foreground'>
 										A complete end-to-end system that
 										transforms a single image into
 										comprehensive sediment analysis:
 									</p>
-									<div className='grid md:grid-cols-2 gap-4'>
-										<div className='flex items-start gap-3'>
-											<Camera className='w-5 h-5 text-chart-3 mt-1 shrink-0' />
+									<div className='grid md:grid-cols-2 gap-4 pt-8'>
+										<div className='flex items-start gap-3 p-4 bg-muted/25 border border-dashed border-foreground'>
+											<Camera className='w-5 h-5 text-chart-3 mt-1 shrink-0' strokeWidth={1}/>
 											<div>
 												<p className='font-medium text-card-foreground'>
 													Input
@@ -163,8 +135,8 @@ export default function DocsPage() {
 												</p>
 											</div>
 										</div>
-										<div className='flex items-start gap-3'>
-											<Upload className='w-5 h-5 text-chart-3 mt-1 shrink-0' />
+										<div className='flex items-start gap-3 p-4 bg-muted/25 border border-dashed border-foreground'>
+											<Upload className='w-5 h-5 text-chart-3 mt-1 shrink-0' strokeWidth={1}/>
 											<div>
 												<p className='font-medium text-card-foreground'>
 													Upload
@@ -174,8 +146,8 @@ export default function DocsPage() {
 												</p>
 											</div>
 										</div>
-										<div className='flex items-start gap-3'>
-											<BarChart3 className='w-5 h-5 text-chart-3 mt-1 shrink-0' />
+										<div className='flex items-start gap-3 p-4 bg-muted/25 border border-dashed border-foreground'>
+											<BarChart3 className='w-5 h-5 text-chart-3 mt-1 shrink-0' strokeWidth={1}/>
 											<div>
 												<p className='font-medium text-card-foreground'>
 													Analysis
@@ -186,8 +158,8 @@ export default function DocsPage() {
 												</p>
 											</div>
 										</div>
-										<div className='flex items-start gap-3'>
-											<MapPin className='w-5 h-5 text-chart-3 mt-1 shrink-0' />
+										<div className='flex items-start gap-3 p-4 bg-muted/25 border border-dashed border-foreground'>
+											<MapPin className='w-5 h-5 text-chart-3 mt-1 shrink-0' strokeWidth={1}/>
 											<div>
 												<p className='font-medium text-card-foreground'>
 													Mapping
@@ -203,43 +175,69 @@ export default function DocsPage() {
 
 							<div className='py-6'>
 								<div className='flex items-center gap-3 mb-4'>
-									<BarChart3 className='w-6 h-6 text-primary' />
+									<BarChart3 className='w-6 h-6 text-primary' strokeWidth={1}/>
 									<h2 className='text-xl font-semibold text-card-foreground'>
 										Why This Matters
 									</h2>
 								</div>
 								<div className='space-y-4'>
-									<p className='text-card-foreground text-lg'>
+									<p className='text-card-foreground'>
 										Traditional sediment analysis requires
 										extensive manual labor and equipment.
 										SandSnap eliminates this complexity:
 									</p>
-									<div className='grid md:grid-cols-2 gap-4'>
-										<div>
-											<h4 className='font-medium flex items-center gap-1 text-red-400 mb-2'>
-												<X /> Traditional Method
+									<div className='grid md:grid-cols-2 border border-dashed p-4 border-foreground mt-6'>
+										<div className='p-4 flex flex-col items-end'>
+											<h4 className='font-medium w-fit text-red-400 mb-2 border border-dashed px-2 py-1 border-red-400'>
+												Traditional Method
 											</h4>
-											<ul className='space-y-2 list-disc list-inside text-sm text-muted-foreground'>
-												<li>Physical sieving</li>
-												<li>Lab equipment</li>
-												<li>Drying ovens</li>
-												<li>Manual calculations</li>
-												<li>
-													Hours to days per sample
-												</li>
-											</ul>
+											<div className='space-y-6 flex flex-col items-end pr-8 -translate-x-8 pt-4 text-xs border-r border-foreground border-dashed pl-8'>
+												<div className='border border-dashed p-2 border-foreground w-fit relative'>
+                                                    <div className='h-0.5 w-8 absolute top-1/2 -right-8 border-foreground border-dashed border-t'/>
+                                                    <span>Physical sieving</span>
+                                                    </div>
+												<div className='border border-dashed p-2 border-foreground w-fit relative'>
+                                                    <div className='h-0.5 w-8 absolute top-1/2 -right-8 border-foreground border-dashed border-t'/>
+                                                    <span>Lab equipment</span>
+                                                    </div>
+												<div className='border border-dashed p-2 border-foreground w-fit relative'>
+                                                    <div className='h-0.5 w-8 absolute top-1/2 -right-8 border-foreground border-dashed border-t'/>
+                                                    <span>Drying ovens</span>
+                                                    </div>
+												<div className='border border-dashed p-2 border-foreground w-fit relative'>
+                                                    <div className='h-0.5 w-8 absolute top-1/2 -right-8 border-foreground border-dashed border-t'/>
+                                                    <span>Manual calculations</span>
+                                                    </div>
+												<div className='border border-dashed p-2 border-foreground w-fit relative'>
+                                                    <div className='h-0.5 w-8 absolute top-1/2 -right-8 border-foreground border-dashed border-t'/>
+                                                    <span>Hours to days per sample</span>
+                                                    </div>
+											</div>
 										</div>
-										<div>
-											<h4 className='font-medium flex items-center gap-1 text-green-400 mb-2'>
-												<Check /> SandSnap Method
-											</h4>
-											<ul className='space-y-2 list-disc list-inside text-sm text-muted-foreground'>
-												<li>Single image upload</li>
-												<li>Automated processing</li>
-												<li>Research-grade results</li>
-												<li>Seconds of processing</li>
-												<li>Web-based interface</li>
-											</ul>
+										<div className='p-4'>
+                                            <h4 className='font-medium w-fit text-green-400 mb-2 border border-dashed px-2 py-1 border-green-400'>SandSnap Method</h4>
+                                            <div className='space-y-6 pt-4 text-xs translate-x-8 border-l border-foreground border-dashed pl-16'>
+												<div className='border border-dashed p-2 border-foreground w-fit relative'>
+                                                    <div className='h-0.5 w-16 absolute top-1/2 -left-16 border-foreground border-dashed border-t'/>
+                                                    <span>Single image upload</span>
+                                                    </div>
+												<div className='border border-dashed p-2 border-foreground w-fit relative'>
+                                                    <div className='h-0.5 w-16 absolute top-1/2 -left-16 border-foreground border-dashed border-t'/>
+                                                    <span>Automated processing</span>
+                                                    </div>
+												<div className='border border-dashed p-2 border-foreground w-fit relative'>
+                                                    <div className='h-0.5 w-16 absolute top-1/2 -left-16 border-foreground border-dashed border-t'/>
+                                                    <span>Research-grade results</span>
+                                                    </div>
+												<div className='border border-dashed p-2 border-foreground w-fit relative'>
+                                                    <div className='h-0.5 w-16 absolute top-1/2 -left-16 border-foreground border-dashed border-t'/>
+                                                    <span>Seconds of processing</span>
+                                                    </div>
+												<div className='border border-dashed p-2 border-foreground w-fit relative'>
+                                                    <div className='h-0.5 w-16 absolute top-1/2 -left-16 border-foreground border-dashed border-t'/>
+                                                    <span>Web-based interface</span>
+                                                    </div>
+											</div>
 										</div>
 									</div>
 								</div>
@@ -262,7 +260,7 @@ export default function DocsPage() {
 
 						<div className='py-6'>
 							<div className='flex items-center gap-3 mb-6'>
-								<Camera className='w-6 h-6 text-primary' />
+								<Camera className='w-6 h-6 text-primary' strokeWidth={1}/>
 								<h2 className='text-xl font-semibold text-card-foreground'>
 									Hardware & Requirements
 								</h2>
@@ -272,7 +270,7 @@ export default function DocsPage() {
 									<h3 className='text-lg font-medium text-card-foreground mb-3'>
 										Supported Devices
 									</h3>
-									<div className='grid grid-cols-2 md:grid-cols-4 gap-3'>
+									<div className='grid grid-cols-2 md:grid-cols-4 my-8 gap-3'>
 										{[
 											'Smartphone',
 											'Raspberry Pi',
@@ -281,7 +279,7 @@ export default function DocsPage() {
 										].map((device) => (
 											<div
 												key={device}
-												className='bg-muted p-3 text-center'
+												className='bg-muted/25 border border-dashed border-foreground p-3 text-center'
 											>
 												<p className='text-sm font-medium text-muted-foreground'>
 													{device}
@@ -295,8 +293,8 @@ export default function DocsPage() {
 									<h3 className='text-lg font-medium text-card-foreground mb-3'>
 										Scale Reference Options
 									</h3>
-									<div className='space-y-3'>
-										<div className='flex items-start gap-3 p-3 bg-accent/30'>
+									<div className='grid grid-cols-1 md:grid-cols-2 gap-4 my-8'>
+										<div className='flex items-start gap-3 p-3 bg-muted/25 border border-dashed border-foreground'>
 											<div className='w-2 h-2 bg-chart-1 mt-2 shrink-0'></div>
 											<div>
 												<p className='font-medium text-accent-foreground'>
@@ -309,7 +307,7 @@ export default function DocsPage() {
 												</p>
 											</div>
 										</div>
-										<div className='flex items-start gap-3 p-3 bg-accent/30 '>
+										<div className='flex items-start gap-3 p-3 bg-muted/25 border border-dashed border-foreground'>
 											<div className='w-2 h-2 bg-chart-2 mt-2 shrink-0'></div>
 											<div>
 												<p className='font-medium text-accent-foreground'>
@@ -326,6 +324,7 @@ export default function DocsPage() {
 							</div>
 						</div>
 					</section>
+
 					<PipelineDocs />
 
 					<section id='parameters' className='space-y-8'>
@@ -343,7 +342,7 @@ export default function DocsPage() {
 
 						<div className='py-6'>
 							<div className='flex items-center gap-3 mb-4'>
-								<BarChart3 className='w-6 h-6 text-primary' />
+								<BarChart3 className='w-6 h-6 text-primary' strokeWidth={1}/>
 								<h2 className='text-xl font-semibold text-card-foreground'>
 									Computed Parameters
 								</h2>
@@ -353,27 +352,27 @@ export default function DocsPage() {
 									We compute industry-standard granulometric
 									indices:
 								</p>
-								<div className='grid md:grid-cols-2 gap-6'>
+								<div className='space-y-8'>
 									<div>
 										<h4 className='font-medium text-foreground mb-2'>
 											Sorting & Dispersion
 										</h4>
-										<ul className='space-y-2 list-disc list-inside text-sm text-muted-foreground'>
-											<li>Trask Sorting Index</li>
-											<li>Krumbein Index (Qdφ)</li>
-											<li>Otto-Inman Dispersion</li>
-											<li>Folk-Ward Dispersion (σI)</li>
-										</ul>
+										<div className='flex flex-wrap gap-4 py-4 text-sm'>
+											<div className='bg-muted/25 border border-dashed border-foreground p-3 text-center'>Trask Sorting Index</div>
+											<div className='bg-muted/25 border border-dashed border-foreground p-3 text-center'>Krumbein Index (Qdφ)</div>
+											<div className='bg-muted/25 border border-dashed border-foreground p-3 text-center'>Otto-Inman Dispersion</div>
+											<div className='bg-muted/25 border border-dashed border-foreground p-3 text-center'>Folk-Ward Dispersion (σI)</div>
+										</div>
 									</div>
 									<div>
 										<h4 className='font-medium text-foreground mb-2'>
 											Asymmetry & Skewness
 										</h4>
-										<ul className='space-y-2 list-disc list-inside text-sm text-muted-foreground'>
-											<li>Trask Asymmetry</li>
-											<li>Inman Asymmetry</li>
-											<li>Krumbein Skewness (SKφ)</li>
-										</ul>
+										<div className='flex flex-wrap gap-4 py-4 text-sm'>
+											<div className='bg-muted/25 border border-dashed border-foreground p-3 text-center'>Trask Asymmetry</div>
+											<div className='bg-muted/25 border border-dashed border-foreground p-3 text-center'>Inman Asymmetry</div>
+											<div className='bg-muted/25 border border-dashed border-foreground p-3 text-center'>Krumbein Skewness (SKφ)</div>
+										</div>
 									</div>
 								</div>
 							</div>
@@ -395,7 +394,7 @@ export default function DocsPage() {
 
 						<div className='py-6'>
 							<div className='flex items-center gap-3 mb-4'>
-								<ImageIcon className='w-6 h-6 text-primary' />
+								<ImageIcon className='w-6 h-6 text-primary' strokeWidth={1}/>
 								<h2 className='text-xl font-semibold text-card-foreground'>
 									Sample Guidelines
 								</h2>
@@ -415,7 +414,7 @@ export default function DocsPage() {
 									].map((guideline, index) => (
 										<div
 											key={index}
-											className='flex items-center gap-3 py-3'
+											className='flex items-center gap-3 py-1'
 										>
 											<div className='w-6 h-6 ring ring-primary/30 text-primary flex items-center justify-center text-sm font-medium shrink-0'>
 												{index + 1}
@@ -429,7 +428,7 @@ export default function DocsPage() {
 							</div>
 						</div>
 
-						<div className='bg-card ring ring-accent text-center p-10 space-y-8'>
+						<div className='bg-card border border-dashed border-foreground p-12 text-center space-y-8'>
 							<div className='space-y-2'>
 								<h3 className='text-xl font-medium tracking-tighter text-card-foreground'>
 									Ready to Get Started?

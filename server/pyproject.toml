@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sandscape-server"
+version = "0.1.0"
+description = "Sandscape Server"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi==0.124.0",
+    "python-multipart==0.0.20",
+    "requests==2.32.5",
+    "sqlmodel==0.0.31",
+    "uvicorn[standard]>=0.20.0",
+    "psycopg2-binary==2.9.11"
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["*"]

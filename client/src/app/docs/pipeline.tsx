@@ -40,7 +40,7 @@ export default function PipelineDocs() {
 
 			<div className='py-6'>
 				<div className='flex items-center gap-3 mb-4'>
-					<Zap className='w-6 h-6 text-primary' />
+					<Zap className='w-6 h-6 text-primary' strokeWidth={1}/>
 					<h2 className='text-xl font-semibold text-card-foreground'>
 						Processing Pipeline
 					</h2>
@@ -50,7 +50,7 @@ export default function PipelineDocs() {
 						Our automated pipeline transforms your image into
 						comprehensive sediment data:
 					</p>
-					<div className='bg-muted p-8'>
+					<div className='bg-muted/25 mt-8 border border-dashed border-foreground p-8'>
 						<div className='flex flex-col items-center text-sm'>
 							{steps.map((step, index) => (
 								<motion.div
@@ -78,8 +78,8 @@ export default function PipelineDocs() {
 									<motion.span
 										className={`px-5 py-2 transition-all duration-300 ${
 											index === active
-												? 'ring ring-primary bg-primary/10 text-primary font-medium'
-												: 'ring ring-accent'
+												? 'border border-dashed border-primary bg-primary/10 text-primary font-medium'
+												: 'border border-dashed border-accent'
 										}`}
 										animate={{
 											color:
